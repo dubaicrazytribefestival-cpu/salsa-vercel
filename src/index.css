@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    background-color: #0d0d0d;
+    color: #f0f0f0;
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #0d0d0d;
+    color: #f0f0f0;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  * {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* B-You brand tokens */
+:root {
+  --teal: #00C9BE;
+  --teal-bright: #00E5D9;
+  --teal-dim: #00A098;
+  --gold: #F0A500;
+  --charcoal: #111111;
+  --charcoal-mid: #1a1a1a;
+  --charcoal-light: #222222;
+
+  /* Emil easing curves — stronger than CSS defaults */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Display font for headlines */
+.font-display {
+  font-family: "Anton", "Inter", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--teal-dim);
+  border-radius: 3px;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== HERO FADE-IN ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+.animate-fade-in-up-delayed { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; opacity: 0; }
+.animate-fade-in-up-delayed-2 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+.animate-fade-in-up-delayed-3 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards; opacity: 0; }
+.animate-fade-in-up-delayed-4 { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards; opacity: 0; }
+
+/* ===== FLOATING ORBS ===== */
+@keyframes floatSlow {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(20px, -30px); }
+}
+.animate-float-slow { animation: floatSlow 8s ease-in-out infinite; }
+
+@keyframes floatSlower {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-25px, 20px); }
+}
+.animate-float-slower { animation: floatSlower 10s ease-in-out infinite; }
+
+/* ===== LINE GLOW ===== */
+@keyframes lineGlow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+.animate-line-glow { animation: lineGlow 4s ease-in-out infinite; }
+.animate-line-glow-delayed { animation: lineGlow 4s ease-in-out 2s infinite; }
+
+/* ===== PULSE GLOW (CTA buttons) ===== */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 201, 190, 0.25), 0 0 40px rgba(0, 201, 190, 0.1); }
+  50% { box-shadow: 0 0 35px rgba(0, 201, 190, 0.5), 0 0 70px rgba(0, 201, 190, 0.2); }
+}
+.animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+/* ===== GOLD PULSE (urgency) ===== */
+@keyframes pulseGlowGold {
+  0%, 100% { box-shadow: 0 0 20px rgba(240, 165, 0, 0.2); }
+  50% { box-shadow: 0 0 35px rgba(240, 165, 0, 0.5); }
+}
+.animate-pulse-glow-gold { animation: pulseGlowGold 2.5s ease-in-out infinite; }
+
+/* ===== MARQUEE ===== */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-25%); }
+}
+.animate-marquee { animation: marquee 20s linear infinite; }
+
+/* ===== SCROLL-DRIVEN ANIMATIONS (no JS scroll listeners, off main thread) ===== */
+/* Progress bar: scales left-to-right with page scroll. Fallback: invisible (decorative). */
+.scroll-progress-bar {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    animation: growProgress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes growProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Hero background parallax. Fallback: static (scale only), no motion. */
+.parallax-hero {
+  transform: translateY(0) scale(1.15);
+}
+@supports (animation-timeline: scroll()) {
+  .parallax-hero {
+    animation: parallaxHero linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+    will-change: transform;
+  }
+}
+@keyframes parallaxHero {
+  from { transform: translateY(0) scale(1.15); }
+  to { transform: translateY(240px) scale(1.15); }
+}
+
+/* ===== PRESS FEEDBACK (Emil: buttons must feel responsive) ===== */
+/* Every pressable element scales down slightly on :active for instant tactile feedback */
+a[href], button, [role="button"] {
+  transition: transform 160ms var(--ease-out);
+}
+a[href]:active, button:active, [role="button"]:active {
+  transform: scale(0.97);
+}
+/* CTAs keep their glow animation AND press feedback (transform + box-shadow are independent) */
+.animate-pulse-glow:active, .animate-pulse-glow-gold:active {
+  transform: scale(0.97);
+}
+
+/* ===== REDUCED MOTION (mandatory — both design skills) ===== */
+/* Motion sickness safety: kill continuous/positional motion, keep gentle opacity for comprehension */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Reveals show their final state instantly instead of translating in */
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+  /* Infinite decorative loops hold still */
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-line-glow,
+  .animate-line-glow-delayed,
+  .animate-pulse-glow,
+  .animate-pulse-glow-gold,
+  .animate-marquee,
+  .scroll-progress-bar,
+  .parallax-hero {
+    animation: none !important;
+  }
+  /* Parallax holds its correct resting position under reduced motion */
+  .parallax-hero {
+    transform: translateY(0) scale(1.15) !important;
+  }
+  /* Press feedback still allowed — it is a discrete, comprehension-neutral cue */
+  a[href]:active, button:active, [role="button"]:active {
+    transform: scale(0.98);
+  }
+}
+
+
