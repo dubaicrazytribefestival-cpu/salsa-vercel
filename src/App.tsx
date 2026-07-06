@@ -290,11 +290,11 @@ function StickyMobileCTA() {
           <p className="text-sm font-bold text-white">Limited spots left</p>
         </div>
         <a
-          href="#register"
+          href="#courses"
           className="font-bold text-sm px-5 py-2.5 rounded-lg whitespace-nowrap animate-pulse-glow"
           style={{ background: "var(--teal)", color: "#000" }}
         >
-          Register Now →
+          Book Now →
         </a>
       </div>
       </div>
@@ -421,13 +421,21 @@ function Index() {
             <a href="#location" className="hover:text-white transition-colors">Location</a>
             <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </div>
-          <a
-            href="#register"
-            className="font-bold px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-opacity animate-pulse-glow"
-            style={{ background: "var(--teal)", color: "#000" }}
-          >
-            Register Now
-          </a>
+          <div className="flex items-center gap-3">
+            <a
+              href="#register"
+              className="hidden sm:inline-block text-sm font-semibold text-white/60 hover:text-white transition-colors"
+            >
+              Join The Tribe
+            </a>
+            <a
+              href="#courses"
+              className="font-bold px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-opacity animate-pulse-glow"
+              style={{ background: "var(--teal)", color: "#000" }}
+            >
+              Book Now
+            </a>
+          </div>
         </div>
       </nav>
 
@@ -494,26 +502,27 @@ function Index() {
               style={{ border: "1px solid rgba(0,201,190,0.3)", background: "rgba(0,201,190,0.06)", color: "rgba(0,201,190,0.8)" }}>
               ✓ No Experience Needed
             </span>
-            <span className="text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wide hover:scale-105 transition-transform"
-              style={{ border: "1px solid rgba(240,165,0,0.4)", background: "rgba(240,165,0,0.08)", color: "var(--gold)" }}>
-              ⚡ Limited Spots
-            </span>
+            <a href="#courses"
+              className="text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wide hover:scale-105 transition-transform animate-pulse-glow-gold"
+              style={{ border: "1px solid rgba(240,165,0,0.5)", background: "rgba(240,165,0,0.12)", color: "var(--gold)" }}>
+              ⚡ Early Bird 250 AED - Ends Soon
+            </a>
           </div>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up-delayed-4">
             <a
-              href="#register"
+              href="#courses"
               className="group relative font-bold text-lg px-8 py-4 rounded-xl hover:opacity-90 transition-opacity animate-pulse-glow"
               style={{ background: "var(--teal)", color: "#000" }}
             >
-              Claim Your Spot
+              Book Now
               <span className="ml-2 inline-block group-hover:translate-x-1 transition-transform">→</span>
             </a>
             <a
-              href="#courses"
+              href="#register"
               className="border border-white/20 text-white font-medium text-lg px-8 py-4 rounded-xl hover:bg-white/5 transition-colors"
             >
-              View Courses
+              Join The Tribe
             </a>
           </div>
 
@@ -527,6 +536,34 @@ function Index() {
           </div>
         </div>
 
+      </section>
+
+      {/* ===== COUNTDOWN ===== */}
+      <section className="relative py-20 px-4 overflow-hidden">
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,201,190,0.04) 0%, transparent 60%)" }} />
+
+        <Reveal>
+          <div className="relative max-w-2xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full mb-6 animate-pulse-glow-gold"
+              style={{ border: "1px solid rgba(240,165,0,0.35)", background: "rgba(240,165,0,0.08)", color: "var(--gold)" }}>
+              ⚡ Early Bird Ends Soon
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl font-black text-white mb-4">
+              Save <span style={{ color: "var(--gold)" }}>50 AED</span> - Book Before It's Gone
+            </h2>
+            <p className="text-white/45 text-sm mb-8">
+              Early Bird pricing expires 3 days before the first class. Lock in your spot now.
+            </p>
+            <CountdownTimer />
+            <a
+              href="#courses"
+              className="inline-block mt-8 font-bold px-8 py-3.5 rounded-xl hover:opacity-90 transition-opacity animate-pulse-glow-gold"
+              style={{ background: "var(--gold)", color: "#000" }}
+            >
+              Claim Early Bird Price →
+            </a>
+          </div>
+        </Reveal>
       </section>
 
       {/* ===== MARQUEE TICKER ===== */}
@@ -627,34 +664,6 @@ function Index() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* ===== COUNTDOWN ===== */}
-      <section className="relative py-20 px-4 overflow-hidden">
-        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(0,201,190,0.04) 0%, transparent 60%)" }} />
-
-        <Reveal>
-          <div className="relative max-w-2xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full mb-6 animate-pulse-glow-gold"
-              style={{ border: "1px solid rgba(240,165,0,0.35)", background: "rgba(240,165,0,0.08)", color: "var(--gold)" }}>
-              ⚡ Early Bird Ends Soon
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-white mb-4">
-              Save <span style={{ color: "var(--gold)" }}>50 AED</span> - Register Before It's Gone
-            </h2>
-            <p className="text-white/45 text-sm mb-8">
-              Early Bird pricing expires 3 days before the first class. Lock in your spot now.
-            </p>
-            <CountdownTimer />
-            <a
-              href="#register"
-              className="inline-block mt-8 font-bold px-8 py-3.5 rounded-xl hover:opacity-90 transition-opacity animate-pulse-glow-gold"
-              style={{ background: "var(--gold)", color: "#000" }}
-            >
-              Claim Early Bird Price →
-            </a>
-          </div>
-        </Reveal>
       </section>
 
       {/* ===== COURSES ===== */}
@@ -1028,12 +1037,15 @@ function Index() {
         <div className="relative max-w-2xl mx-auto">
           <Reveal>
             <div className="text-center mb-12">
-              <p className="text-xs tracking-[0.35em] uppercase font-semibold mb-3" style={{ color: "var(--teal)" }}>It starts here</p>
+              <p className="text-xs tracking-[0.35em] uppercase font-semibold mb-3" style={{ color: "var(--teal)" }}>Not ready to book?</p>
               <h2 className="font-display text-4xl sm:text-5xl font-black text-white">
-                Your Salsa Journey <span style={{ color: "var(--teal)" }}>Begins July 11</span>
+                Join <span style={{ color: "var(--teal)" }}>The Tribe</span>
               </h2>
               <p className="text-white/55 mt-4 text-base max-w-lg mx-auto leading-relaxed">
-                Register your interest in 30 seconds, no payment now. We'll send you the booking link and everything you need to know.
+                Get on our list, no payment now. We'll send you class updates, Early Bird reminders, and everything you need to know.
+              </p>
+              <p className="text-sm mt-3">
+                Already know what you want? <a href="#courses" className="font-semibold underline" style={{ color: "var(--teal)" }}>Jump straight to pricing ↑</a>
               </p>
               <div className="flex flex-wrap justify-center gap-4 mt-5 text-xs text-white/40">
                 <span>✓ No partner needed</span>
@@ -1074,11 +1086,11 @@ function Index() {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="#register"
+                href="#courses"
                 className="font-bold text-lg px-10 py-4 rounded-xl hover:opacity-90 transition-opacity shadow-[0_0_50px_rgba(0,201,190,0.2)] animate-pulse-glow"
                 style={{ background: "var(--teal)", color: "#000" }}
               >
-                Claim Your Spot →
+                Book Now →
               </a>
               <a
                 href="https://latincrazytribe.com"
