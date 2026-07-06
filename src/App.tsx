@@ -1699,9 +1699,13 @@ function RegistrationForm() {
           style={{ ...inputStyle, color: formData.heard ? "#fff" : "rgba(255,255,255,0.25)" }}>
           <option value="" disabled>Select one…</option>
           <option value="Instagram">Instagram</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Facebook">Facebook</option>
           <option value="WhatsApp">WhatsApp</option>
           <option value="Friend / referral">Friend / referral</option>
-          <option value="LCT Thursday party">LCT Thursday party</option>
+          <option value="Ambassador referral">Ambassador referral</option>
+          <option value="Attended a social or party">Attended a social or party</option>
+          <option value="Attended the festival">Attended the festival</option>
           <option value="Google search">Google search</option>
           <option value="Other">Other</option>
         </select>
