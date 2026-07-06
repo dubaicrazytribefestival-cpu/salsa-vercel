@@ -21,7 +21,7 @@ const COURSES = [
       { label: "Early Bird", price: "250", unit: "AED", note: "Expires 3 days before class" },
     ],
     tags: ["Learn", "Connect", "Have Fun"],
-    registerUrl: "https://www.latincrazytribe.com/event-details/salsa-on1-crash-course-beginners-2026-07-11-15-00",
+    courseLevel: "level1" as const,
   },
   {
     level: "Level 2",
@@ -34,12 +34,19 @@ const COURSES = [
     ],
     blurb: "Take your dancing to the next level! Build on your fundamentals with advanced combinations, styling, and social dance confidence.",
     pricing: [
-      { label: "Regular", price: "450", unit: "AED" },
+      { label: "Regular", price: "450", unit: "AED", note: undefined as string | undefined },
     ],
     tags: ["Grow", "Improve", "Express"],
-    registerUrl: "https://www.latincrazytribe.com/event-details/salsa-on1-crash-course-improvers-2026-07-11-17-00",
+    courseLevel: "level2" as const,
   },
 ];
+
+// Maps the display label shown in COURSES[].pricing to the pricing_tier key
+// the /api/create-payment endpoint expects (must match api/_pricing.ts).
+const TIER_KEY: Record<string, "regular" | "early_bird"> = {
+  Regular: "regular",
+  "Early Bird": "early_bird",
+};
 
 const LEARN_ITEMS = [
   { icon: "🎵", title: "Rhythm & Timing", desc: "Feel the music, find the beat, dance on count." },
@@ -292,6 +299,91 @@ function StickyMobileCTA() {
       </div>
       </div>
     </>
+  );
+}
+
+// ===== ZIINA PAYMENT =====
+// Calls the /api/create-payment serverless function, which looks up the
+// price server-side (never trusts a client-sent amount) and returns a Ziina
+// hosted-checkout redirect_url.
+async function startZiinaPayment(
+  courseLevel: "level1" | "level2",
+  pricingTier: "regular" | "early_bird",
+  fullName?: string
+): Promise<{ ok: true; redirect_url: string } | { ok: false; error: string }> {
+  try {
+    const res = await fetch("/api/create-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ course_level: courseLevel, pricing_tier: pricingTier, full_name: fullName }),
+    });
+    const data = await res.json();
+    if (!data.ok) return { ok: false, error: data.error || "Payment failed to start" };
+    return { ok: true, redirect_url: data.redirect_url };
+  } catch {
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
+}
+
+function PayButton({
+  courseLevel,
+  pricingTier,
+  label,
+  price,
+  unit,
+  note,
+  highlight,
+}: {
+  courseLevel: "level1" | "level2";
+  pricingTier: "regular" | "early_bird";
+  label: string;
+  price: string;
+  unit: string;
+  note?: string;
+  highlight?: boolean;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handlePay = async () => {
+    setLoading(true);
+    setError("");
+    const result = await startZiinaPayment(courseLevel, pricingTier);
+    if (result.ok) {
+      window.location.href = result.redirect_url;
+    } else {
+      setError(result.error);
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={handlePay}
+        disabled={loading}
+        className="w-full flex items-center justify-between rounded-xl px-4 py-3 transition-all hover:scale-[1.01] disabled:opacity-60 disabled:cursor-wait"
+        style={highlight
+          ? { background: "rgba(240,165,0,0.08)", border: "1px solid rgba(240,165,0,0.2)" }
+          : { background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.05)" }}
+      >
+        <div className="text-left">
+          <p className="text-sm font-semibold text-white">{label}</p>
+          {note && <p className="text-xs" style={{ color: "rgba(240,165,0,0.7)" }}>{note}</p>}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="text-right">
+            <span className="font-display text-2xl font-black" style={{ color: highlight ? "var(--gold)" : "var(--teal)" }}>
+              {price}
+            </span>
+            <span className="text-white/35 text-sm ml-1">{unit}</span>
+          </div>
+          <span className="text-white/40 text-sm">{loading ? "..." : "Pay →"}</span>
+        </div>
+      </button>
+      {error && <p className="text-xs mt-1.5" style={{ color: "#fca5a5" }}>{error}</p>}
+    </div>
   );
 }
 
@@ -619,47 +711,28 @@ function Index() {
                     </div>
 
                     <div className="space-y-2 mb-6">
-                      <p className="text-xs uppercase tracking-wider text-white/35 mb-3">Pricing</p>
+                      <p className="text-xs uppercase tracking-wider text-white/35 mb-3">Pricing - tap to pay</p>
                       {course.pricing.map((p, j) => (
-                        <div
+                        <PayButton
                           key={j}
-                          className="flex items-center justify-between rounded-xl px-4 py-3"
-                          style={p.label === "Early Bird"
-                            ? { background: "rgba(240,165,0,0.08)", border: "1px solid rgba(240,165,0,0.2)" }
-                            : { background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.05)" }}
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-white">{p.label}</p>
-                            {p.note && <p className="text-xs" style={{ color: "rgba(240,165,0,0.7)" }}>{p.note}</p>}
-                          </div>
-                          <div className="text-right">
-                            <span className="font-display text-2xl font-black"
-                              style={{ color: p.label === "Early Bird" ? "var(--gold)" : "var(--teal)" }}>
-                              {p.price}
-                            </span>
-                            <span className="text-white/35 text-sm ml-1">{p.unit}</span>
-                          </div>
-                        </div>
+                          courseLevel={course.courseLevel}
+                          pricingTier={TIER_KEY[p.label]}
+                          label={p.label}
+                          note={p.note}
+                          price={p.price}
+                          unit={p.unit}
+                          highlight={p.label === "Early Bird"}
+                        />
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2 mb-6">
+                    <div className="flex items-center gap-2">
                       {course.tags.map((tag, j) => (
                         <span key={j} className="text-xs uppercase tracking-wide text-white/40">
                           {tag}{j < course.tags.length - 1 ? " •" : ""}
                         </span>
                       ))}
                     </div>
-
-                    <a
-                      href={course.registerUrl || "#register"}
-                      target={course.registerUrl ? "_blank" : undefined}
-                      rel={course.registerUrl ? "noopener noreferrer" : undefined}
-                      className="block text-center font-bold py-3.5 rounded-xl transition-all hover:opacity-90 hover:scale-[1.02]"
-                      style={{ background: "var(--teal)", color: "#000" }}
-                    >
-                      Register for {course.level}
-                    </a>
                   </div>
                 </div>
               </Reveal>
@@ -1448,6 +1521,20 @@ function RegistrationForm() {
     message: "",
     consent: false,
   });
+  const [payingLevel, setPayingLevel] = useState<"level1" | "level2" | null>(null);
+  const [payError, setPayError] = useState("");
+
+  const handlePayNow = async (courseLevel: "level1" | "level2", pricingTier: "regular" | "early_bird") => {
+    setPayingLevel(courseLevel);
+    setPayError("");
+    const result = await startZiinaPayment(courseLevel, pricingTier, formData.name || undefined);
+    if (result.ok) {
+      window.location.href = result.redirect_url;
+    } else {
+      setPayError(result.error);
+      setPayingLevel(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1500,24 +1587,29 @@ function RegistrationForm() {
             We've received your interest. Complete your booking below. Grab the Early Bird price before it closes.
           </p>
         </div>
+        {payError && (
+          <p className="text-xs -mt-3" style={{ color: "#fca5a5" }}>{payError}</p>
+        )}
         <div className="space-y-3">
           {(!courseIsL2) && (
-            <a href="https://www.latincrazytribe.com/event-details/salsa-on1-crash-course-beginners-2026-07-11-15-00"
-              target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90"
+            <button type="button"
+              onClick={() => handlePayNow("level1", "early_bird")}
+              disabled={payingLevel !== null}
+              className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
               style={{ background: "var(--teal)" }}>
-              <span>Book Level 1 - Beginners</span>
+              <span>{payingLevel === "level1" ? "Redirecting to payment..." : "Pay for Level 1 - Beginners"}</span>
               <span className="text-sm font-black">250 AED →</span>
-            </a>
+            </button>
           )}
           {(courseIsL2 || formData.course.includes("Both")) && (
-            <a href="https://www.latincrazytribe.com/event-details/salsa-on1-crash-course-improvers-2026-07-11-17-00"
-              target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90"
+            <button type="button"
+              onClick={() => handlePayNow("level2", "regular")}
+              disabled={payingLevel !== null}
+              className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
               style={{ background: "var(--gold)" }}>
-              <span>Book Level 2 - Improvers</span>
+              <span>{payingLevel === "level2" ? "Redirecting to payment..." : "Pay for Level 2 - Improvers"}</span>
               <span className="text-sm font-black">400 AED →</span>
-            </a>
+            </button>
           )}
           <a href="https://wa.me/971586425833?text=Hi%20Emi%2C%20I%20just%20signed%20up%20for%20the%20Salsa%20crash%20course!"
             target="_blank" rel="noopener noreferrer"
@@ -1652,18 +1744,101 @@ function RegistrationForm() {
         <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.08)" }} />
       </div>
 
-      <a
-        href="https://www.latincrazytribe.com/event-details/salsa-on1-crash-course-beginners-2026-07-11-15-00"
-        target="_blank" rel="noopener noreferrer"
-        className="flex items-center justify-between w-full rounded-xl px-5 py-4 font-bold transition-opacity hover:opacity-90"
+      <button
+        type="button"
+        onClick={() => handlePayNow("level1", "early_bird")}
+        disabled={payingLevel !== null}
+        className="flex items-center justify-between w-full rounded-xl px-5 py-4 font-bold transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
         style={{ background: "rgba(240,165,0,0.1)", border: "1px solid rgba(240,165,0,0.35)", color: "var(--gold)" }}>
-        <span>⚡ Grab Early Bird Price - Pay Now</span>
+        <span>{payingLevel === "level1" ? "Redirecting to payment..." : "⚡ Grab Early Bird Price - Pay Now"}</span>
         <span className="font-display text-lg font-black">250 AED →</span>
-      </a>
+      </button>
+      {payError && <p className="text-xs text-center -mt-2" style={{ color: "#fca5a5" }}>{payError}</p>}
       <p className="text-center text-xs text-white/30 -mt-2">
-        Skip the wait - lock in Level 1 Early Bird pricing instantly on latincrazytribe.com
+        Skip the wait - secure payment via Ziina, instant confirmation.
       </p>
     </form>
+  );
+}
+
+// ===== PAYMENT SUCCESS PAGE =====
+// Ziina redirects here after checkout. The payment intent id is NOT trusted
+// blindly - we call /api/verify-payment to confirm the real status server-side
+// before showing "Paid" (the URL alone isn't proof of payment).
+export function PaymentSuccess() {
+  const [state, setState] = useState<"checking" | "paid" | "pending" | "failed" | "error">("checking");
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get("ref") || "";
+  const pi = params.get("pi") || "";
+
+  useEffect(() => {
+    if (!pi) {
+      setState("error");
+      return;
+    }
+    fetch(`/api/verify-payment?pi=${encodeURIComponent(pi)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.ok) return setState("error");
+        if (data.status === "completed" || data.status === "succeeded") setState("paid");
+        else if (data.status === "pending" || data.status === "requires_payment_instrument") setState("pending");
+        else setState("failed");
+      })
+      .catch(() => setState("error"));
+  }, [pi]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "var(--charcoal)" }}>
+      <div className="max-w-md w-full rounded-3xl p-8 text-center space-y-5"
+        style={{ background: "var(--charcoal-mid)", border: "1px solid rgba(0,201,190,0.3)" }}>
+        {state === "checking" && (
+          <>
+            <div className="inline-block w-10 h-10 border-4 rounded-full animate-spin"
+              style={{ borderColor: "rgba(0,201,190,0.2)", borderTopColor: "var(--teal)" }} />
+            <p className="text-white/55 text-sm">Confirming your payment...</p>
+          </>
+        )}
+        {state === "paid" && (
+          <>
+            <div className="text-5xl">🎉</div>
+            <h1 className="font-display text-2xl font-black text-white">Payment Confirmed!</h1>
+            <p className="text-white/55 text-sm leading-relaxed">
+              You're booked in. Booking reference: <span className="text-white font-semibold">{ref}</span>.
+              We'll WhatsApp you the class details shortly.
+            </p>
+            <a href="https://wa.me/971586425833" target="_blank" rel="noopener noreferrer"
+              className="inline-block font-bold px-6 py-3 rounded-xl"
+              style={{ background: "var(--teal)", color: "#000" }}>
+              Message us on WhatsApp
+            </a>
+          </>
+        )}
+        {state === "pending" && (
+          <>
+            <div className="text-5xl">⏳</div>
+            <h1 className="font-display text-2xl font-black text-white">Payment Processing</h1>
+            <p className="text-white/55 text-sm leading-relaxed">
+              Your payment is still being confirmed. This can take a moment - refresh this page shortly.
+            </p>
+          </>
+        )}
+        {(state === "failed" || state === "error") && (
+          <>
+            <div className="text-5xl">⚠️</div>
+            <h1 className="font-display text-2xl font-black text-white">Payment Not Confirmed</h1>
+            <p className="text-white/55 text-sm leading-relaxed">
+              We couldn't confirm this payment. If money was taken from your account, message us and we'll sort it out immediately.
+            </p>
+            <a href="https://wa.me/971586425833" target="_blank" rel="noopener noreferrer"
+              className="inline-block font-bold px-6 py-3 rounded-xl"
+              style={{ background: "var(--teal)", color: "#000" }}>
+              Message us on WhatsApp
+            </a>
+          </>
+        )}
+        <a href="/" className="block text-xs text-white/30 underline">Back to homepage</a>
+      </div>
+    </div>
   );
 }
 
