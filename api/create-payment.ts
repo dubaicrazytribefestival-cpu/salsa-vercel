@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { randomUUID } from "node:crypto";
-import { getPriceAED, COURSE_LABELS, type CourseLevel } from "./_pricing";
+import { getPriceAED, COURSE_LABELS, type CourseLevel } from "./_pricing.js";
 
 // Ziina Payment Intent API
 // Docs: https://docs.ziina.com/api-reference/payment-intent
