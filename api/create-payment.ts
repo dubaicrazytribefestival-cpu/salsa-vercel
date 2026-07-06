@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { randomUUID } from "node:crypto";
 import { getPriceAED, COURSE_LABELS, type CourseLevel } from "./_pricing";
 
 // Ziina Payment Intent API
@@ -22,23 +23,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ ok: false, error: "Payment system not configured (missing ZIINA_ACCESS_TOKEN)" });
   }
 
-  const { course_level, pricing_tier, full_name } = req.body ?? {};
-
-  const amountAED = getPriceAED(course_level, pricing_tier);
-  if (amountAED === null) {
-    return res.status(400).json({ ok: false, error: "Invalid course level or pricing tier" });
-  }
-
-  const origin = req.headers.origin || `https://${req.headers.host}`;
-  const bookingRef = crypto.randomUUID().slice(0, 8);
-  const successUrl = `${origin}/payment-success?ref=${bookingRef}&pi={PAYMENT_INTENT_ID}`;
-  const cancelUrl = `${origin}/?payment=cancelled`;
-
-  // ZIINA_TEST_MODE defaults to "true" so nothing charges real money until
-  // explicitly set to "false" in Vercel's env vars.
-  const testMode = process.env.ZIINA_TEST_MODE !== "false";
-
   try {
+    const { course_level, pricing_tier, full_name } = req.body ?? {};
+
+    const amountAED = getPriceAED(course_level, pricing_tier);
+    if (amountAED === null) {
+      return res.status(400).json({ ok: false, error: "Invalid course level or pricing tier" });
+    }
+
+    const origin = req.headers.origin || `https://${req.headers.host}`;
+    const bookingRef = randomUUID().slice(0, 8);
+    const successUrl = `${origin}/payment-success?ref=${bookingRef}&pi={PAYMENT_INTENT_ID}`;
+    const cancelUrl = `${origin}/?payment=cancelled`;
+
+    // ZIINA_TEST_MODE defaults to "true" so nothing charges real money until
+    // explicitly set to "false" in Vercel's env vars.
+    const testMode = process.env.ZIINA_TEST_MODE !== "false";
+
     const ziinaRes = await fetch("https://api-v2.ziina.com/api/payment_intent", {
       method: "POST",
       headers: {
@@ -72,6 +73,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err) {
     console.error("Payment creation error:", err);
-    return res.status(500).json({ ok: false, error: "Could not start payment" });
+    const message = err instanceof Error ? err.message : "Could not start payment";
+    return res.status(500).json({ ok: false, error: message });
   }
 }
