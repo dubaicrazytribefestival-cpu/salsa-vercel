@@ -1528,7 +1528,7 @@ function RegistrationForm() {
     name: "",
     email: "",
     phone: "",
-    course: "Level 1 - Beginners (4 hrs · 250 AED Early Bird)",
+    course: "Salsa",
     heard: "",
     message: "",
     consent: false,
@@ -1589,22 +1589,20 @@ function RegistrationForm() {
   }
 
   if (step === "success") {
-    const courseIsL2 = formData.course.startsWith("Level 2");
     return (
       <div className="rounded-3xl p-8 text-center space-y-6" style={{ background: "var(--charcoal-mid)", border: "1px solid rgba(0,201,190,0.3)" }}>
         <div className="text-5xl">🎉</div>
         <div>
           <h3 className="font-display text-2xl font-black text-white mb-2">You're in, {formData.name.split(" ")[0]}!</h3>
           <p className="text-white/55 text-sm leading-relaxed">
-            We've received your interest. Complete your booking below. Grab the Early Bird price before it closes.
+            We've received your interest. Ready to book the Salsa On1 crash course? Grab the Early Bird price before it closes.
           </p>
         </div>
         {payError && (
           <p className="text-xs -mt-3" style={{ color: "#fca5a5" }}>{payError}</p>
         )}
         <div className="space-y-3">
-          {(!courseIsL2) && (
-            <button type="button"
+          <button type="button"
               onClick={() => handlePayNow("level1", "early_bird")}
               disabled={payingLevel !== null}
               className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-wait"
@@ -1612,8 +1610,6 @@ function RegistrationForm() {
               <span>{payingLevel === "level1" ? "Redirecting to payment..." : "Pay for Level 1 - Beginners"}</span>
               <span className="text-sm font-black">250 AED →</span>
             </button>
-          )}
-          {(courseIsL2 || formData.course.includes("Both")) && (
             <button type="button"
               onClick={() => handlePayNow("level2", "regular")}
               disabled={payingLevel !== null}
@@ -1622,7 +1618,6 @@ function RegistrationForm() {
               <span>{payingLevel === "level2" ? "Redirecting to payment..." : "Pay for Level 2 - Improvers"}</span>
               <span className="text-sm font-black">400 AED →</span>
             </button>
-          )}
           <a href="https://wa.me/971586425833?text=Hi%20Emi%2C%20I%20just%20signed%20up%20for%20the%20Salsa%20crash%20course!"
             target="_blank" rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 w-full rounded-2xl px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-80"
@@ -1644,23 +1639,18 @@ function RegistrationForm() {
     <form onSubmit={handleSubmit} className="rounded-3xl p-6 sm:p-8 space-y-5"
       style={{ background: "var(--charcoal-mid)", border: "1px solid rgba(255,255,255,0.07)" }}>
 
-      {/* Course selection */}
+      {/* Style selection */}
       <div>
-        <label className="block text-xs font-semibold text-white/40 mb-3 uppercase tracking-wider">I want to join</label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {[
-            { val: "Level 1 - Beginners (4 hrs · 250 AED Early Bird)", label: "Level 1", sub: "Beginners · 250 AED" },
-            { val: "Level 2 - Improvers (6 hrs · 400 AED Early Bird)", label: "Level 2", sub: "Improvers · 400 AED" },
-            { val: "Both Levels (save when booking together)", label: "Both Levels", sub: "Best value" },
-          ].map((opt) => (
-            <button key={opt.val} type="button"
-              onClick={() => setFormData({ ...formData, course: opt.val })}
-              className="text-left rounded-xl px-3 py-3 transition-all"
-              style={formData.course === opt.val
+        <label className="block text-xs font-semibold text-white/40 mb-3 uppercase tracking-wider">Which style are you into?</label>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {["Salsa", "Bachata", "Kizomba", "Other"].map((opt) => (
+            <button key={opt} type="button"
+              onClick={() => setFormData({ ...formData, course: opt })}
+              className="text-center rounded-xl px-3 py-3 transition-all"
+              style={formData.course === opt
                 ? { border: "1px solid rgba(0,201,190,0.5)", background: "rgba(0,201,190,0.08)" }
                 : { border: "1px solid rgba(255,255,255,0.08)", background: "rgba(0,0,0,0.3)" }}>
-              <p className="text-sm font-bold text-white">{opt.label}</p>
-              <p className="text-xs mt-0.5" style={{ color: formData.course === opt.val ? "var(--teal)" : "rgba(255,255,255,0.35)" }}>{opt.sub}</p>
+              <p className="text-sm font-bold" style={{ color: formData.course === opt ? "var(--teal)" : "#fff" }}>{opt}</p>
             </button>
           ))}
         </div>
