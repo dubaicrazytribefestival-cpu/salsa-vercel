@@ -15,6 +15,10 @@ export const COURSE_LABELS: Record<CourseLevel, string> = {
   level2: "Salsa On1 - Level 2 (Improvers)",
 };
 
+// Payment processing fee passed through to the buyer, applied after any
+// coupon discount: final = (base - discount) * (1 + CHECKOUT_FEE_RATE)
+export const CHECKOUT_FEE_RATE = 0.025;
+
 export function getPriceAED(courseLevel: string, pricingTier: string): number | null {
   const level = PRICING[courseLevel as CourseLevel];
   if (!level) return null;
