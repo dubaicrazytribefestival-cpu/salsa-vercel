@@ -18,6 +18,7 @@ const COURSES = [
     blurb: "Perfect for new dancers! Learn the fundamentals of Salsa On1 - from basic steps to your first turns. No experience required.",
     pricing: [
       { label: "Regular", price: "300", unit: "AED", note: undefined as string | undefined },
+      { label: "Single Class", price: "165", unit: "AED", note: "Can't make every date? Join any one 2-hour class" },
     ],
     tags: ["Learn", "Connect", "Have Fun"],
     courseLevel: "level1" as const,
@@ -34,6 +35,7 @@ const COURSES = [
     blurb: "Take your dancing to the next level! Build on your fundamentals with advanced combinations, styling, and social dance confidence.",
     pricing: [
       { label: "Regular", price: "450", unit: "AED", note: undefined as string | undefined },
+      { label: "Single Class", price: "165", unit: "AED", note: "Can't make every date? Join any one 2-hour class" },
     ],
     tags: ["Grow", "Improve", "Express"],
     courseLevel: "level2" as const,
@@ -42,9 +44,9 @@ const COURSES = [
 
 // Maps the display label shown in COURSES[].pricing to the pricing_tier key
 // the /api/create-payment endpoint expects (must match api/_pricing.ts).
-const TIER_KEY: Record<string, "regular" | "early_bird"> = {
+const TIER_KEY: Record<string, "regular" | "single_class"> = {
   Regular: "regular",
-  "Early Bird": "early_bird",
+  "Single Class": "single_class",
 };
 
 const LEARN_ITEMS = [
@@ -251,7 +253,7 @@ function StickyMobileCTA() {
 // server (/api/create-payment) looks up the price, applies the coupon and
 // 2.5% processing fee, saves the registration to Supabase, and returns a
 // Ziina hosted-checkout redirect_url.
-type CheckoutRequest = { courseLevel: "level1" | "level2"; pricingTier: "regular" | "early_bird"; priceLabel: string };
+type CheckoutRequest = { courseLevel: "level1" | "level2"; pricingTier: "regular" | "single_class"; priceLabel: string };
 
 function PayButton({
   courseLevel,
@@ -264,7 +266,7 @@ function PayButton({
   onSelect,
 }: {
   courseLevel: "level1" | "level2";
-  pricingTier: "regular" | "early_bird";
+  pricingTier: "regular" | "single_class";
   label: string;
   price: string;
   unit: string;
