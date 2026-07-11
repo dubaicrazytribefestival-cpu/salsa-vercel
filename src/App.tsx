@@ -102,7 +102,7 @@ const FAQS = [
   },
   {
     q: "Is Early Bird pricing still available?",
-    a: "Early Bird has closed. Regular pricing now applies: 300 AED for Level 1, 400 AED for Level 2.",
+    a: "Early Bird has closed. Regular pricing now applies: 300 AED for Level 1, 450 AED for Level 2. You can also drop in to any single 2-hour class for 165 AED.",
   },
   {
     q: "Can I take both levels?",
@@ -1599,11 +1599,11 @@ function RegistrationForm({ onRequestCheckout }: { onRequestCheckout: (req: Chec
               <span className="text-sm font-black">300 AED →</span>
             </button>
             <button type="button"
-              onClick={() => onRequestCheckout({ courseLevel: "level2", pricingTier: "regular", priceLabel: "Level 2 - Improvers - 400 AED" })}
+              onClick={() => onRequestCheckout({ courseLevel: "level2", pricingTier: "regular", priceLabel: "Level 2 - Improvers - 450 AED" })}
               className="flex items-center justify-between w-full rounded-2xl px-5 py-4 font-bold text-black transition-opacity hover:opacity-90"
               style={{ background: "var(--gold)" }}>
               <span>Pay for Level 2 - Improvers</span>
-              <span className="text-sm font-black">400 AED →</span>
+              <span className="text-sm font-black">450 AED →</span>
             </button>
           <a href="https://wa.me/971586425833?text=Hi%20Emi%2C%20I%20just%20signed%20up%20for%20the%20Salsa%20crash%20course!"
             target="_blank" rel="noopener noreferrer"
